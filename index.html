@@ -69,33 +69,6 @@ body::before{
 .nav-dot{width:6px;height:6px;border-radius:50%;background:#3b82f6;box-shadow:0 0 8px #3b82f6;animation:pulse 2s infinite;}
 @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
 
-/* TYPE SELECTOR */
-.type-selector{
-  display:flex;gap:10px;padding:18px 32px;
-  border-bottom:1px solid var(--border1);
-  background:rgba(255,255,255,0.015);
-}
-.type-btn{
-  flex:1;max-width:280px;
-  padding:12px 18px;
-  background:var(--surface1);
-  border:1px solid var(--border1);
-  border-radius:var(--radius-sm);
-  color:var(--text2);
-  font-family:'Space Grotesk',sans-serif;
-  font-size:13px;font-weight:600;letter-spacing:0.5px;
-  cursor:pointer;transition:all 0.2s;
-  display:flex;align-items:center;gap:10px;
-}
-.type-btn .ic{font-size:16px;}
-.type-btn:hover{background:var(--surface2);border-color:var(--border2);color:var(--text1);}
-.type-btn.active{
-  background:linear-gradient(135deg,rgba(201,168,76,0.15),rgba(59,130,246,0.1));
-  border-color:rgba(201,168,76,0.4);
-  color:var(--gold2);
-  box-shadow:0 0 0 1px rgba(201,168,76,0.15);
-}
-
 /* MAIN LAYOUT */
 .main{display:grid;grid-template-columns:400px 1fr;gap:0;flex:1;align-items:start;}
 
@@ -103,9 +76,9 @@ body::before{
 .sidebar{
   border-right:1px solid var(--border1);
   padding:24px;
-  height:calc(100vh - 121px);
+  height:calc(100vh - 70px);
   overflow-y:auto;
-  position:sticky;top:121px;
+  position:sticky;top:70px;
   scrollbar-width:thin;
   scrollbar-color:var(--border2) transparent;
 }
@@ -125,8 +98,6 @@ body::before{
 .section-icon.gold{background:rgba(201,168,76,0.15);}
 .section-icon.blue{background:rgba(59,130,246,0.15);}
 .section-icon.red{background:rgba(239,68,68,0.12);}
-.section-icon.teal{background:rgba(20,184,166,0.12);}
-.section-icon.purple{background:rgba(139,92,246,0.12);}
 .section-title-text{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--text2);}
 
 .field{margin-bottom:10px;}
@@ -307,12 +278,13 @@ textarea{resize:vertical;min-height:75px;line-height:1.5;}
 
 /* THE DOCUMENT */
 #mandat-document{
-  width:100%;max-width:780px;
+  width:100%;max-width:820px;
   background:rgba(255,255,255,0.03);
   backdrop-filter:blur(40px);
   border:1px solid rgba(255,255,255,0.1);
   border-radius:20px;
   overflow:hidden;
+  position:relative;
   box-shadow:
     0 0 0 1px rgba(255,255,255,0.04),
     0 40px 80px rgba(0,0,0,0.6),
@@ -320,6 +292,21 @@ textarea{resize:vertical;min-height:75px;line-height:1.5;}
   color:var(--text1);
   font-family:'Inter',sans-serif;
 }
+.doc-watermark{
+  position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%) rotate(-25deg);
+  font-family:'Space Grotesk',sans-serif;
+  font-size:160px;font-weight:700;letter-spacing:14px;
+  color:rgba(255,255,255,0.02);
+  white-space:nowrap;pointer-events:none;
+  z-index:0;user-select:none;
+}
+#mandat-document::after{
+  content:'';position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-image:repeating-linear-gradient(135deg,rgba(255,255,255,0.012) 0px,rgba(255,255,255,0.012) 1px,transparent 1px,transparent 16px);
+}
+.doc-top-bar,.doc-meta-bar,.doc-body,.doc-footer{position:relative;z-index:1;}
 
 .doc-top-bar{
   background:linear-gradient(135deg,rgba(15,52,96,0.6),rgba(59,130,246,0.15));
@@ -393,16 +380,18 @@ textarea{resize:vertical;min-height:75px;line-height:1.5;}
 
 .motifs-list{display:flex;flex-direction:column;gap:8px;}
 .motif-item{
-  display:flex;align-items:center;gap:10px;
+  display:flex;align-items:center;gap:12px;
   background:rgba(239,68,68,0.05);
   border:1px solid rgba(239,68,68,0.15);
   border-radius:10px;padding:10px 14px;
   font-size:13px;color:var(--text1);
 }
-.motif-bullet{
-  width:7px;height:7px;border-radius:50%;
-  background:#ef4444;flex-shrink:0;
-  box-shadow:0 0 6px rgba(239,68,68,0.6);
+.motif-num{
+  width:22px;height:22px;border-radius:6px;flex-shrink:0;
+  background:rgba(239,68,68,0.18);border:1px solid rgba(239,68,68,0.35);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;
+  color:#fca5a5;
 }
 
 .desc-block{
@@ -449,6 +438,15 @@ textarea{resize:vertical;min-height:75px;line-height:1.5;}
   0%{transform:translate(-50%,-50%) scale(0.4);opacity:0.9;}
   100%{transform:translate(-50%,-50%) scale(1.6);opacity:0;}
 }
+.map-corner{
+  position:absolute;width:18px;height:18px;
+  border:2px solid rgba(255,255,255,0.35);
+  z-index:6;pointer-events:none;
+}
+.map-corner.tl{top:8px;left:8px;border-right:none;border-bottom:none;}
+.map-corner.tr{top:8px;right:8px;border-left:none;border-bottom:none;}
+.map-corner.bl{bottom:8px;left:8px;border-right:none;border-top:none;}
+.map-corner.br{bottom:8px;right:8px;border-left:none;border-top:none;}
 
 .doc-footer{
   border-top:1px solid var(--border1);
@@ -470,6 +468,18 @@ textarea{resize:vertical;min-height:75px;line-height:1.5;}
   font-size:11px;font-weight:600;letter-spacing:2px;
   text-transform:uppercase;color:var(--text3);
 }
+.doc-seal{display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.doc-seal-ring{
+  width:60px;height:60px;border-radius:50%;
+  border:2px double rgba(201,168,76,0.5);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transform:rotate(-9deg);
+  color:rgba(201,168,76,0.65);
+  font-family:'Space Grotesk',sans-serif;
+  font-size:9px;font-weight:700;letter-spacing:1.5px;
+  gap:2px;
+}
+.doc-seal-ring span{font-size:9px;}
 
 .empty-state{
   font-size:13px;color:var(--text3);font-style:italic;padding:6px 0;
@@ -478,7 +488,6 @@ textarea{resize:vertical;min-height:75px;line-height:1.5;}
 @media(max-width:900px){
   .main{grid-template-columns:1fr;}
   .sidebar{height:auto;position:static;}
-  .type-selector{flex-direction:column;}
 }
 </style>
 </head>
@@ -499,16 +508,6 @@ textarea{resize:vertical;min-height:75px;line-height:1.5;}
     Système actif
   </div>
 </nav>
-
-<!-- TYPE SELECTOR -->
-<div class="type-selector">
-  <button class="type-btn active" id="btn-type-arrest" onclick="setType('arrest')">
-    <span class="ic">🚔</span> Arrestation des suspects
-  </button>
-  <button class="type-btn" id="btn-type-id" onclick="setType('id')">
-    <span class="ic">📍</span> Prise d'identité des suspects
-  </button>
-</div>
 
 <div class="main">
 <!-- SIDEBAR FORM -->
@@ -537,43 +536,41 @@ textarea{resize:vertical;min-height:75px;line-height:1.5;}
     </div>
   </div>
 
-  <!-- SECTION ARRESTATION -->
-  <div id="section-arrest">
-    <div class="section">
-      <div class="section-header">
-        <div class="section-icon red">⚖️</div>
-        <div class="section-title-text">Motifs d'accusation</div>
-      </div>
-      <div class="list-entries" id="motifs-container"></div>
-      <button class="btn-add" onclick="addMotif()">+ Ajouter un motif</button>
+  <!-- MOTIFS D'ACCUSATION -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon red">⚖️</div>
+      <div class="section-title-text">Motifs d'accusation</div>
     </div>
+    <div class="list-entries" id="motifs-container"></div>
+    <button class="btn-add" onclick="addMotif()">+ Ajouter un motif</button>
+  </div>
 
-    <div class="section">
-      <div class="section-header">
-        <div class="section-icon blue">📁</div>
-        <div class="section-title-text">Preuve</div>
-      </div>
-      <div class="field">
-        <textarea id="f-preuve" placeholder="ex: Toutes les preuves sont dans le dossier des Ninety Blue" oninput="live()"></textarea>
-      </div>
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon blue">📁</div>
+      <div class="section-title-text">Preuve</div>
     </div>
-
-    <div class="section">
-      <div class="section-header">
-        <div class="section-icon purple">🎯</div>
-        <div class="section-title-text">Objectif</div>
-      </div>
-      <div class="field">
-        <textarea id="f-objectif" placeholder="ex: Prise d'identité des membres du groupe." oninput="live()"></textarea>
-      </div>
+    <div class="field">
+      <textarea id="f-preuve" placeholder="ex: Toutes les preuves sont dans le dossier des Ninety Blue" oninput="live()"></textarea>
     </div>
   </div>
 
-  <!-- SECTION PRISE D'IDENTITE (CARTE) -->
-  <div id="section-id" style="display:none;">
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon blue">🎯</div>
+      <div class="section-title-text">Objectif</div>
+    </div>
+    <div class="field">
+      <textarea id="f-objectif" placeholder="ex: Prise d'identité des membres du groupe." oninput="live()"></textarea>
+    </div>
+  </div>
+
+  <!-- POSITION DU QUARTIER (CARTE) -->
+  <div>
     <div class="section">
       <div class="section-header">
-        <div class="section-icon teal">🗺️</div>
+        <div class="section-icon blue">🗺️</div>
         <div class="section-title-text">Position du quartier</div>
       </div>
       <div class="map-picker-hint">Déplace la carte (glisser) et zoom pour viser. Le centre (croix bleue) = position retenue.</div>
@@ -627,12 +624,13 @@ textarea{resize:vertical;min-height:75px;line-height:1.5;}
   <div class="preview-label">Aperçu en temps réel</div>
 
   <div id="mandat-document">
+    <div class="doc-watermark">SASP</div>
 
     <!-- TOP BAR -->
     <div class="doc-top-bar">
       <div style="position:relative;z-index:1;">
         <div class="doc-main-title">MANDAT <span>D'INTERVENTION</span></div>
-        <div class="doc-subtitle2" id="d-doc-subtitle">Arrestation des suspects</div>
+        <div class="doc-subtitle2" id="d-doc-subtitle">Arrestation &amp; prise d'identité des suspects</div>
       </div>
       <div class="doc-logo-wrap">
         <img id="doc-logo" src="" alt="SASP Logo">
@@ -673,7 +671,7 @@ textarea{resize:vertical;min-height:75px;line-height:1.5;}
         </div>
       </div>
 
-      <!-- MOTIFS (arrest mode) -->
+      <!-- MOTIFS (toujours visible) -->
       <div class="doc-section" id="d-motifs-section">
         <div class="doc-section-head">
           <div class="doc-section-dot" style="background:#ef4444;"></div>
@@ -685,7 +683,7 @@ textarea{resize:vertical;min-height:75px;line-height:1.5;}
         </div>
       </div>
 
-      <!-- PREUVE / OBJECTIF (arrest mode) -->
+      <!-- PREUVE / OBJECTIF -->
       <div class="doc-section" id="d-preuve-section">
         <div class="doc-section-head">
           <div class="doc-section-dot" style="background:#60a5fa;"></div>
@@ -697,23 +695,27 @@ textarea{resize:vertical;min-height:75px;line-height:1.5;}
 
       <div class="doc-section" id="d-objectif-section">
         <div class="doc-section-head">
-          <div class="doc-section-dot" style="background:#a78bfa;"></div>
-          <div class="doc-section-label" style="color:#a78bfa;">Objectif</div>
-          <div class="doc-section-line" style="background:linear-gradient(90deg,rgba(139,92,246,0.3),transparent);"></div>
+          <div class="doc-section-dot" style="background:#60a5fa;"></div>
+          <div class="doc-section-label">Objectif</div>
+          <div class="doc-section-line"></div>
         </div>
         <div class="desc-block" id="d-objectif">Aucun objectif renseigné.</div>
       </div>
 
-      <!-- MAP (id mode) -->
-      <div class="doc-section" id="d-map-section" style="display:none;">
+      <!-- POSITION DU QUARTIER -->
+      <div class="doc-section" id="d-map-section">
         <div class="doc-section-head">
-          <div class="doc-section-dot" style="background:#2dd4bf;"></div>
-          <div class="doc-section-label" style="color:#2dd4bf;">Position de leur quartier</div>
-          <div class="doc-section-line" style="background:linear-gradient(90deg,rgba(45,212,191,0.3),transparent);"></div>
+          <div class="doc-section-dot" style="background:#60a5fa;"></div>
+          <div class="doc-section-label">Position de leur quartier</div>
+          <div class="doc-section-line"></div>
         </div>
         <div class="map-doc-wrap">
           <canvas id="map-doc-canvas" class="map-doc-canvas-el"></canvas>
           <div class="map-marker-doc" id="map-marker-doc" style="display:none;"></div>
+          <div class="map-corner tl"></div>
+          <div class="map-corner tr"></div>
+          <div class="map-corner bl"></div>
+          <div class="map-corner br"></div>
         </div>
       </div>
 
@@ -730,6 +732,9 @@ textarea{resize:vertical;min-height:75px;line-height:1.5;}
           <div class="sign-label">Par</div>
           <div class="sign-name" id="d-par" style="font-size:13px;font-style:normal;color:var(--text1);">—</div>
         </div>
+      </div>
+      <div class="doc-seal">
+        <div class="doc-seal-ring"><span>SASP</span>★</div>
       </div>
       <div class="sign-block">
         <div class="sign-label">Signé</div>
@@ -797,7 +802,6 @@ let dragStartX = 0, dragStartY = 0;
 let panStartX = 0, panStartY = 0;
 
 let markerPos = null; // {x: pct (0-100), y: pct (0-100)} in IMAGE natural coordinates
-let currentType = 'arrest';
 
 function v(id) { return (document.getElementById(id)?.value || '').trim(); }
 function s(id, val) { const el = document.getElementById(id); if(el) el.textContent = val || '—'; }
@@ -1029,24 +1033,6 @@ window.addEventListener('resize', () => {
   updateDocMap();
 });
 
-// ===== TYPE SELECTOR =====
-function setType(type) {
-  currentType = type;
-  document.getElementById('btn-type-arrest').classList.toggle('active', type === 'arrest');
-  document.getElementById('btn-type-id').classList.toggle('active', type === 'id');
-  document.getElementById('section-arrest').style.display = type === 'arrest' ? 'block' : 'none';
-  document.getElementById('section-id').style.display = type === 'id' ? 'block' : 'none';
-  document.getElementById('d-motifs-section').style.display = type === 'arrest' ? 'block' : 'none';
-  document.getElementById('d-preuve-section').style.display = type === 'arrest' ? 'block' : 'none';
-  document.getElementById('d-objectif-section').style.display = type === 'arrest' ? 'block' : 'none';
-  document.getElementById('d-map-section').style.display = type === 'id' ? 'block' : 'none';
-  document.getElementById('d-doc-subtitle').textContent = type === 'arrest' ? "Arrestation des suspects" : "Prise d'identité des suspects";
-  if (type === 'id') {
-    setTimeout(() => { applyMapTransform(); updateDocMap(); }, 50);
-  }
-  live();
-}
-
 // ===== GENERAL FORM LIVE UPDATE =====
 function live() {
   s('d-de', v('f-de'));
@@ -1062,7 +1048,7 @@ function live() {
   const motifs = Array.from(inputs).map(i=>i.value.trim()).filter(Boolean);
   const motifsList = document.getElementById('d-motifs-list');
   if(motifs.length) {
-    motifsList.innerHTML = motifs.map(m => `<div class="motif-item"><div class="motif-bullet"></div>${m}</div>`).join('');
+    motifsList.innerHTML = motifs.map((m,i) => `<div class="motif-item"><div class="motif-num">${String(i+1).padStart(2,'0')}</div>${m}</div>`).join('');
   } else {
     motifsList.innerHTML = '<div class="empty-state">Aucun motif renseigné</div>';
   }
@@ -1113,9 +1099,8 @@ async function downloadMandat() {
       logging:false
     });
     const link = document.createElement('a');
-    const typeLabel = currentType === 'arrest' ? 'arrestation' : 'identite';
     const dt = v('f-date')?.replace(/-/g,'')||'date';
-    link.download = `mandat_${typeLabel}_${dt}.png`;
+    link.download = `mandat_intervention_${dt}.png`;
     link.href = canvas.toDataURL('image/png',1.0);
     link.click();
   } catch(e){ alert('Erreur: '+e.message); }
