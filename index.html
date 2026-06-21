@@ -420,11 +420,11 @@ textarea{resize:vertical;min-height:75px;line-height:1.5;}
   aspect-ratio:16/10;
   background:#0a0e16;
 }
-.map-doc-canvas{
+.map-doc-canvas-el{
   position:absolute;
   top:0;left:0;
-  transform-origin:0 0;
-  max-width:none;
+  width:100%;height:100%;
+  display:block;
 }
 .map-marker-doc{
   position:absolute;width:16px;height:16px;transform:translate(-50%,-50%);
@@ -712,7 +712,7 @@ textarea{resize:vertical;min-height:75px;line-height:1.5;}
           <div class="doc-section-line" style="background:linear-gradient(90deg,rgba(45,212,191,0.3),transparent);"></div>
         </div>
         <div class="map-doc-wrap">
-          <img src="" id="map-doc-img" class="map-doc-canvas" alt="Carte San Andreas">
+          <canvas id="map-doc-canvas" class="map-doc-canvas-el"></canvas>
           <div class="map-marker-doc" id="map-marker-doc" style="display:none;"></div>
         </div>
       </div>
@@ -778,12 +778,12 @@ processLogo(LOGO_B64, (url) => {
   document.getElementById('nav-logo-img').src = url;
 });
 
-// Init map images (loaded from external file map.jpg — replace this file with your high-res map)
+// Init map image (loaded from external file map.jpg — replace this file with your high-res map)
+// This single <img> is the source used both for the picker AND drawn onto the document canvas.
 const mapDataUrl = 'map.jpg';
 const mapPickerImg = document.getElementById('map-picker-img');
-const mapDocImg = document.getElementById('map-doc-img');
+mapPickerImg.crossOrigin = 'anonymous';
 mapPickerImg.src = mapDataUrl;
-mapDocImg.src = mapDataUrl;
 
 // ===== MAP PICKER STATE (pan + zoom) =====
 // panX/panY = offset in % of natural image size, top-left based
@@ -812,6 +812,7 @@ mapPickerImg.onload = function() {
   mapNaturalW = mapPickerImg.naturalWidth;
   mapNaturalH = mapPickerImg.naturalHeight;
   applyMapTransform();
+  updateDocMap();
 };
 
 function applyMapTransform() {
@@ -855,6 +856,7 @@ function setZoom(val) {
   document.getElementById('map-zoom-slider').value = mapZoom;
   document.getElementById('zoom-label').textContent = mapZoom.toFixed(1) + 'x';
   applyMapTransform();
+  updateDocMap();
 }
 
 function zoomMap(delta) {
@@ -915,42 +917,50 @@ function updateMarkerPickDisplay() {
 function updateDocMap() {
   const docMarker = document.getElementById('map-marker-doc');
   const docWrap = document.querySelector('.map-doc-wrap');
-  if (!markerPos) {
+  const canvas = document.getElementById('map-doc-canvas');
+  const ctx = canvas.getContext('2d');
+
+  const wrapRect = docWrap.getBoundingClientRect();
+  const wrapW = Math.max(1, Math.round(wrapRect.width || 480));
+  const wrapH = Math.max(1, Math.round(wrapRect.height || 300));
+
+  // Render canvas at higher internal resolution for crisp export
+  const RENDER_SCALE = 2;
+  canvas.width = wrapW * RENDER_SCALE;
+  canvas.height = wrapH * RENDER_SCALE;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#0a0e16';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  if (!markerPos || !mapPickerImg.complete || mapNaturalW <= 1) {
     docMarker.style.display = 'none';
-    mapDocImg.style.width = '';
-    mapDocImg.style.height = '';
-    mapDocImg.style.transform = '';
     return;
   }
 
-  const wrapRect = docWrap.getBoundingClientRect();
-  const wrapW = wrapRect.width || 480;
-  const wrapH = wrapRect.height || 300;
-
-  // Use same zoom level as picker, base scale fits the doc viewport (cover, using min dimension ratio)
+  // Same zoom level as picker; base scale "covers" the doc viewport
   const baseScale = Math.max(wrapW / mapNaturalW, wrapH / mapNaturalH);
-  const scale = baseScale * mapZoom;
+  const scale = baseScale * mapZoom * RENDER_SCALE;
   const displayW = mapNaturalW * scale;
   const displayH = mapNaturalH * scale;
 
   const centerImgX = (markerPos.x / 100) * displayW;
   const centerImgY = (markerPos.y / 100) * displayH;
 
-  let left = (wrapW / 2) - centerImgX;
-  let top = (wrapH / 2) - centerImgY;
+  let left = (canvas.width / 2) - centerImgX;
+  let top = (canvas.height / 2) - centerImgY;
 
-  const minLeft = wrapW - displayW;
-  const minTop = wrapH - displayH;
+  const minLeft = canvas.width - displayW;
+  const minTop = canvas.height - displayH;
   left = Math.min(0, Math.max(minLeft, left));
   top = Math.min(0, Math.max(minTop, top));
 
-  mapDocImg.style.width = displayW + 'px';
-  mapDocImg.style.height = displayH + 'px';
-  mapDocImg.style.transform = `translate(${left}px, ${top}px)`;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(mapPickerImg, left, top, displayW, displayH);
 
-  // Marker position on screen within doc wrap
-  const markerScreenX = left + (markerPos.x/100) * displayW;
-  const markerScreenY = top + (markerPos.y/100) * displayH;
+  // Marker position on screen (CSS px) within doc wrap
+  const markerScreenX = (left + (markerPos.x/100) * displayW) / RENDER_SCALE;
+  const markerScreenY = (top + (markerPos.y/100) * displayH) / RENDER_SCALE;
 
   docMarker.style.display = 'block';
   docMarker.style.left = markerScreenX + 'px';
